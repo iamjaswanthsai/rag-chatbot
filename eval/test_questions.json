@@ -1,0 +1,34 @@
+[
+    {
+        "question": "What are the main types of machine learning?",
+        "expected_answer": "The main types are supervised learning, unsupervised learning, and reinforcement learning."
+    },
+    {
+        "question": "What is the difference between precision and recall?",
+        "expected_answer": "Precision is the ratio of correctly predicted positive observations to total predicted positives. Recall is the ratio of correctly predicted positives to all actual positives."
+    },
+    {
+        "question": "Name three supervised learning algorithms mentioned in the documents.",
+        "expected_answer": "Linear Regression, Logistic Regression, Decision Trees, Random Forests, SVM, Neural Networks."
+    },
+    {
+        "question": "What Python libraries are recommended for machine learning?",
+        "expected_answer": "NumPy, Pandas, Scikit-learn, TensorFlow, and PyTorch."
+    },
+    {
+        "question": "What is cross-validation and why is it used?",
+        "expected_answer": "Cross-validation is a technique for evaluating ML models by training on subsets of data and evaluating on complementary subsets. It helps assess model generalization."
+    },
+    {
+        "question": "What are best practices to avoid overfitting?",
+        "expected_answer": "Use techniques like regularization, dropout, and early stopping to avoid overfitting."
+    },
+    {
+        "question": "What is K-Means Clustering?",
+        "expected_answer": "K-Means Clustering is an unsupervised learning algorithm that groups data into K clusters based on similarity."
+    },
+    {
+        "question": "What is the role of an agent in reinforcement learning?",
+        "expected_answer": "The agent is the learner or decision maker that interacts with the environment and takes actions to maximize reward."
+    }
+]

@@ -1,0 +1,23 @@
+# Core
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+python-dotenv==1.0.1
+python-multipart==0.0.9
+pydantic==2.9.0
+
+# AI & Embeddings
+google-generativeai==0.8.0
+
+# Vector Database
+chromadb==0.5.5
+
+# Document Parsing
+PyMuPDF==1.24.0
+python-docx==1.1.0
+markdown==3.6
+
+# Search
+rank-bm25==0.2.2
+
+# Utilities
+aiofiles==24.1.0

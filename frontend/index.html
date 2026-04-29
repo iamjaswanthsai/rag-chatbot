@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered document search chatbot with RAG (Retrieval-Augmented Generation), hybrid search, and source citations.">
+    <title>RAG Document Search — AI Chatbot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-gradient"></div>
+    <div class="bg-grid"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            <path d="M8 10h.01M12 10h.01M16 10h.01" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h1>RAG Search</h1>
+                </div>
+                <p class="subtitle">Intelligent Document Q&A</p>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h3 class="section-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    Upload Documents
+                </h3>
+                <div class="dropzone" id="dropzone">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="12" y1="18" x2="12" y2="12"/>
+                        <polyline points="9 15 12 12 15 15"/>
+                    </svg>
+                    <p>Drop files here or <span class="browse-link">browse</span></p>
+                    <p class="dropzone-hint">PDF, TXT, MD, DOCX</p>
+                    <input type="file" id="fileInput" accept=".pdf,.txt,.md,.markdown,.docx" multiple hidden>
+                </div>
+                <div class="upload-progress" id="uploadProgress" style="display:none;">
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    <p class="progress-text" id="progressText">Uploading...</p>
+                </div>
+            </div>
+
+            <!-- Indexed Documents -->
+            <div class="documents-section">
+                <h3 class="section-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    Indexed Documents
+                </h3>
+                <div class="doc-list" id="docList">
+                    <p class="empty-state">No documents yet</p>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-section" id="statsSection">
+                <div class="stat-item">
+                    <span class="stat-value" id="statDocs">0</span>
+                    <span class="stat-label">Documents</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="statChunks">0</span>
+                    <span class="stat-label">Chunks</span>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="chat" id="tabChat">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    Chat
+                </button>
+                <button class="nav-tab" data-tab="eval" id="tabEval">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                    Evaluate
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Chat View -->
+            <div class="chat-view" id="chatView">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Welcome Message -->
+                    <div class="welcome-screen" id="welcomeScreen">
+                        <div class="welcome-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="M21 21l-4.35-4.35"/>
+                                <path d="M11 8v6M8 11h6" opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <h2>Document Intelligence</h2>
+                        <p>Upload your documents and ask questions. I'll search through them using hybrid retrieval and provide grounded answers with source citations.</p>
+                        <div class="feature-pills">
+                            <span class="pill">Hybrid Search</span>
+                            <span class="pill">Re-ranking</span>
+                            <span class="pill">Source Citations</span>
+                            <span class="pill">Multi-format</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <textarea
+                            id="chatInput"
+                            placeholder="Ask a question about your documents..."
+                            rows="1"
+                            maxlength="2000"
+                        ></textarea>
+                        <button class="send-btn" id="sendBtn" disabled>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="input-hint">Press Enter to send · Shift+Enter for new line</p>
+                </div>
+            </div>
+
+            <!-- Evaluation View -->
+            <div class="eval-view" id="evalView" style="display:none;">
+                <div class="eval-header">
+                    <h2>RAG Pipeline Evaluation</h2>
+                    <p>Benchmark your retrieval and generation quality with LLM-as-judge metrics.</p>
+                    <button class="btn-primary" id="runEvalBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        Run Evaluation
+                    </button>
+                </div>
+
+                <!-- Eval Summary Cards -->
+                <div class="eval-summary" id="evalSummary" style="display:none;">
+                    <div class="metric-card">
+                        <div class="metric-ring" data-metric="faithfulness">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+                                <circle class="metric-progress" cx="50" cy="50" r="42" fill="none" stroke-width="6" stroke-linecap="round"/>
+                            </svg>
+                            <span class="metric-value" id="metricFaithfulness">—</span>
+                        </div>
+                        <h4>Faithfulness</h4>
+                        <p>Is the answer grounded in context?</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-ring" data-metric="relevance">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+                                <circle class="metric-progress" cx="50" cy="50" r="42" fill="none" stroke-width="6" stroke-linecap="round"/>
+                            </svg>
+                            <span class="metric-value" id="metricRelevance">—</span>
+                        </div>
+                        <h4>Relevance</h4>
+                        <p>Does it address the question?</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-ring" data-metric="precision">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+                                <circle class="metric-progress" cx="50" cy="50" r="42" fill="none" stroke-width="6" stroke-linecap="round"/>
+                            </svg>
+                            <span class="metric-value" id="metricPrecision">—</span>
+                        </div>
+                        <h4>Retrieval Precision</h4>
+                        <p>Are retrieved chunks relevant?</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-ring" data-metric="latency">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+                                <circle class="metric-progress" cx="50" cy="50" r="42" fill="none" stroke-width="6" stroke-linecap="round"/>
+                            </svg>
+                            <span class="metric-value" id="metricLatency">—</span>
+                        </div>
+                        <h4>Avg Latency</h4>
+                        <p>End-to-end response time</p>
+                    </div>
+                </div>
+
+                <!-- Eval Results Table -->
+                <div class="eval-results" id="evalResults" style="display:none;">
+                    <h3>Detailed Results</h3>
+                    <div class="results-table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Question</th>
+                                    <th>Faithfulness</th>
+                                    <th>Relevance</th>
+                                    <th>Precision</th>
+                                    <th>Latency</th>
+                                </tr>
+                            </thead>
+                            <tbody id="evalTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="eval-loading" id="evalLoading" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Running evaluation... This may take a few minutes.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
